@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Consistency Tracker</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        background: #f4f7fb;
+        color: #1f2937;
+        padding: 25px;
+    }
+
+    .container {
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    header {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: white;
+        padding: 30px;
+        border-radius: 20px;
+        margin-bottom: 25px;
+    }
+
+    header h1 {
+        font-size: 32px;
+        margin-bottom: 8px;
+    }
+
+    header p {
+        opacity: 0.9;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 22px;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+    }
+
+    .stat-card h3 {
+        color: #6b7280;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .stat-card .number {
+        font-size: 30px;
+        font-weight: bold;
+        color: #4f46e5;
+    }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+    }
+
+    .card {
+        background: white;
+        padding: 25px;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        margin-bottom: 22px;
+    }
+
+    .card h2 {
+        margin-bottom: 20px;
+        font-size: 21px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        font-size: 15px;
+        outline: none;
+    }
+
+    input:focus, select:focus {
+        border-color: #6366f1;
+    }
+
+    button {
+        width: 100%;
+        padding: 13px;
+        border: none;
+        border-radius: 10px;
+        background: #4f46e5;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #4338ca;
+    }
+
+    .progress-container {
+        margin-top: 15px;
+    }
+
+    .progress-bar {
+        height: 15px;
+        background: #e5e7eb;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .progress {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #4f46e5, #8b5cf6);
+        border-radius: 20px;
+        transition: 0.4s;
+    }
+
+    .progress-text {
+        margin-top: 8px;
+        font-size: 14px;
+        color: #6b7280;
+    }
+
+    .days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 8px;
+    }
+
+    .day {
+        padding: 13px 5px;
+        text-align: center;
+        border-radius: 10px;
+        background: #f3f4f6;
+        font-size: 12px;
+    }
+
+    .day.active {
+        background: #4f46e5;
+        color: white;
+    }
+
+    .day.completed {
+        background: #22c55e;
+        color: white;
+    }
+
+    .records {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .record {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .record:last-child {
+        border-bottom: none;
+    }
+
+    .record strong {
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .record small {
+        color: #6b7280;
+    }
+
+    .hours {
+        font-weight: bold;
+        color: #4f46e5;
+    }
+
+    .motivation {
+        background: linear-gradient(135deg, #111827, #374151);
+        color: white;
+        text-align: center;
+        padding: 25px;
+        border-radius: 18px;
+        margin-top: 5px;
+    }
+
+    .motivation h2 {
+        margin-bottom: 8px;
+    }
+
+    .delete-btn {
+        background: #ef4444;
+        width: auto;
+        padding: 7px 12px;
+        font-size: 12px;
+        margin-left: 10px;
+    }
+
+    @media(max-width: 800px) {
+        .stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width: 500px) {
+        body {
+            padding: 12px;
+        }
+
+        .stats {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>📚 Study Consistency Tracker</h1>
+        <p>Small progress every day creates extraordinary results.</p>
+    </header>
+
+    <!-- STATISTICS -->
+    <div class="stats">
+
+        <div class="stat-card">
+            <h3>🔥 Current Streak</h3>
+            <div class="number" id="streak">0 Days</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>⏱️ Total Study</h3>
+            <div class="number" id="totalHours">0 Hrs</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>📅 Study Days</h3>
+            <div class="number" id="studyDays">0</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>🎯 Daily Target</h3>
+            <div class="number" id="targetDisplay">8 Hrs</div>
+        </div>
+
+    </div>
+
+    <div class="main-grid">
+
+        <!-- ADD STUDY -->
+        <div>
+            <div class="card">
+
+                <h2>➕ Add Today's Study</h2>
+
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="date">
+                </div>
+
+                <div class="form-group">
+                    <label>Subject</label>
+                    <select id="subject">
+                        <option>Direct Tax (DT)</option>
+                        <option>Indirect Tax (IDT)</option>
+                        <option>IBS</option>
+                        <option>Financial Reporting (FR)</option>
+                        <option>Audit</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Study Hours</label>
+                    <input type="number" id="hours" min="0" step="0.5"
+                           placeholder="Example: 5">
+                </div>
+
+                <div class="form-group">
+                    <label>Topic Studied</label>
+                    <input type="text" id="topic"
+                           placeholder="Example: Capital Gains">
+                </div>
+
+                <button onclick="addStudy()">Add Study Record</button>
+
+            </div>
+
+            <!-- DAILY TARGET -->
+            <div class="card">
+
+                <h2>🎯 Daily Target</h2>
+
+                <div class="form-group">
+                    <label>Target Hours</label>
+                    <input type="number" id="target" value="8" min="1" step="0.5">
+                </div>
+
+                <button onclick="setTarget()">Save Target</button>
+
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress" id="progress"></div>
+                    </div>
+
+                    <div class="progress-text" id="progressText">
+                        0 / 8 hours completed today
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- WEEKLY PROGRESS -->
+        <div>
+
+            <div class="card">
+
+                <h2>📊 This Week</h2>
+
+                <div class="days" id="weekDays"></div>
+
+                <div style="margin-top:20px;">
+                    <strong id="weeklyHours">0 Hours</strong>
+                    <p style="color:#6b7280;margin-top:5px;">
+                        studied this week
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <h2>💡 Consistency Score</h2>
+
+                <div style="font-size:45px;font-weight:bold;color:#4f46e5;text-align:center;"
+                     id="consistency">
+                    0%
+                </div>
+
+                <p style="text-align:center;color:#6b7280;margin-top:10px;">
+                    Keep showing up every day!
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- STUDY RECORDS -->
+    <div class="card">
+
+        <h2>📖 Study History</h2>
+
+        <div class="records" id="records">
+            <p style="color:#777;">No study records yet.</p>
+        </div>
+
+    </div>
+
+
+    <!-- MOTIVATION -->
+    <div class="motivation">
+
+        <h2>🔥 Stay Consistent</h2>
+
+        <p id="quote">
+            "You don't need to be perfect. You just need to keep showing up."
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let records = JSON.parse(localStorage.getItem("studyRecords")) || [];
+
+let targetHours =
+    parseFloat(localStorage.getItem("studyTarget")) || 8;
+
+document.getElementById("date").value =
+    new Date().toISOString().split("T")[0];
+
+document.getElementById("target").value = targetHours;
+
+
+// ADD STUDY RECORD
+function addStudy() {
+
+    let date = document.getElementById("date").value;
+    let subject = document.getElementById("subject").value;
+    let hours = parseFloat(document.getElementById("hours").value);
+    let topic = document.getElementById("topic").value;
+
+    if (!date || !hours || hours <= 0) {
+        alert("Please enter date and study hours.");
+        return;
+    }
+
+    records.push({
+        date: date,
+        subject: subject,
+        hours: hours,
+        topic: topic || "Study Session"
+    });
+
+    localStorage.setItem("studyRecords", JSON.stringify(records));
+
+    document.getElementById("hours").value = "";
+    document.getElementById("topic").value = "";
+
+    updateDashboard();
+}
+
+
+// SET TARGET
+function setTarget() {
+
+    targetHours =
+        parseFloat(document.getElementById("target").value);
+
+    if (targetHours <= 0) {
+        alert("Enter a valid target.");
+        return;
+    }
+
+    localStorage.setItem("studyTarget", targetHours);
+
+    updateDashboard();
+}
+
+
+// DELETE RECORD
+function deleteRecord(index) {
+
+    records.splice(index, 1);
+
+    localStorage.setItem(
+        "studyRecords",
+        JSON.stringify(records)
+    );
+
+    updateDashboard();
+}
+
+
+// UPDATE DASHBOARD
+function updateDashboard() {
+
+    let totalHours =
+        records.reduce((sum, r) => sum + r.hours, 0);
+
+    let studyDates =
+        [...new Set(records.map(r => r.date))];
+
+    document.getElementById("totalHours").innerText =
+        totalHours.toFixed(1) + " Hrs";
+
+    document.getElementById("studyDays").innerText =
+        studyDates.length;
+
+    document.getElementById("targetDisplay").innerText =
+        targetHours + " Hrs";
+
+
+    // TODAY
+    let today =
+        new Date().toISOString().split("T")[0];
+
+    let todayHours =
+        records
+        .filter(r => r.date === today)
+        .reduce((sum, r) => sum + r.hours, 0);
+
+    let progress =
+        Math.min((todayHours / targetHours) * 100, 100);
+
+    document.getElementById("progress").style.width =
+        progress + "%";
+
+    document.getElementById("progressText").innerText =
+        todayHours.toFixed(1) +
+        " / " +
+        targetHours +
+        " hours completed today";
+
+
+    // WEEKLY HOURS
+    let now = new Date();
+
+    let startOfWeek = new Date(now);
+
+    let day = now.getDay();
+
+    startOfWeek.setDate(
+        now.getDate() - day
+    );
+
+    startOfWeek.setHours(0,0,0,0);
+
+    let weeklyHours = 0;
+
+    records.forEach(r => {
+
+        let recordDate = new Date(r.date);
+
+        if (recordDate >= startOfWeek) {
+            weeklyHours += r.hours;
+        }
+
+    });
+
+    document.getElementById("weeklyHours").innerText =
+        weeklyHours.toFixed(1) + " Hours";
+
+
+    // STREAK
+    calculateStreak();
+
+    // CONSISTENCY
+    let consistency =
+        Math.min(
+            Math.round(
+                (studyDates.length / 30) * 100
+            ),
+            100
+        );
+
+    document.getElementById("consistency").innerText =
+        consistency + "%";
+
+
+    // HISTORY
+    displayRecords();
+
+    // WEEK
+    displayWeek();
+
+}
+
+
+// STREAK CALCULATION
+function calculateStreak() {
+
+    let dates =
+        [...new Set(records.map(r => r.date))]
+        .sort()
+        .reverse();
+
+    let streak = 0;
+
+    let checkDate = new Date();
+
+    let today =
+        checkDate.toISOString().split("T")[0];
+
+    if (!dates.includes(today)) {
+
+        checkDate.setDate(
+            checkDate.getDate() - 1
+        );
+
+    }
+
+    while (true) {
+
+        let date =
+            checkDate.toISOString().split("T")[0];
+
+        if (dates.includes(date)) {
+
+            streak++;
+
+            checkDate.setDate(
+                checkDate.getDate() - 1
+            );
+
+        } else {
+
+            break;
+
+        }
+
+    }
+
+    document.getElementById("streak").innerText =
+        streak + " Days";
+}
+
+
+// DISPLAY HISTORY
+function displayRecords() {
+
+    let container =
+        document.getElementById("records");
+
+    if (records.length === 0) {
+
+        container.innerHTML =
+            '<p style="color:#777;">No study records yet.</p>';
+
+        return;
+    }
+
+    let sorted =
+        records
+        .map((record, index) => ({record,index}))
+        .sort((a,b) =>
+            new Date(b.record.date) -
+            new Date(a.record.date)
+        );
+
+    container.innerHTML = "";
+
+    sorted.forEach(item => {
+
+        let r = item.record;
+
+        let div =
+            document.createElement("div");
+
+        div.className = "record";
+
+        div.innerHTML = `
+
+            <div>
+
+                <strong>${r.topic}</strong>
+
+                <small>
+                    ${r.date} • ${r.subject}
+                </small>
+
+            </div>
+
+            <div>
+
+                <span class="hours">
+                    ${r.hours} hrs
+                </span>
+
+                <button
+                    class="delete-btn"
+                    onclick="deleteRecord(${item.index})">
+                    Delete
+                </button>
+
+            </div>
+
+        `;
+
+        container.appendChild(div);
+
+    });
+
+}
+
+
+// DISPLAY WEEK
+function displayWeek() {
+
+    let container =
+        document.getElementById("weekDays");
+
+    container.innerHTML = "";
+
+    let today = new Date();
+
+    let dayNames =
+        ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+    for (let i = 0; i < 7; i++) {
+
+        let date = new Date(today);
+
+        date.setDate(
+            today.getDate() -
+            today.getDay() +
+            i
+        );
+
+        let dateString =
+            date.toISOString().split("T")[0];
+
+        let studied =
+            records.some(
+                r => r.date === dateString
+            );
+
+        let div =
+            document.createElement("div");
+
+        div.className =
+            "day " +
+            (studied ? "completed" : "") +
+            (date.toDateString() ===
+             today.toDateString()
+                ? " active"
+                : "");
+
+        div.innerHTML =
+            `<strong>${dayNames[i]}</strong><br>
+             ${date.getDate()}`;
+
+        container.appendChild(div);
+
+    }
+
+}
+
+
+// INITIAL LOAD
+updateDashboard();
+
+</script>
+
+</body>
+</html>
